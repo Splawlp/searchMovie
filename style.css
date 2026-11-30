@@ -126,11 +126,15 @@ main{
   color: #DFDDDD;
 }
 
+.nothing{
+  margin-top: 23vh;
+}
+
 .movie{
   display: flex;
   flex-direction: row;
   gap: 10px;
-  padding: 0.25em;
+  padding: 0.5em;
   color: black;
   max-width: 710px;
 }
@@ -194,3 +198,41 @@ main{
   height: 1.25em;
   width: 1.25em;
 }
+
+.read-more-btn{
+  background: #ffffff;
+  background: -webkit-linear-gradient(90deg,rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 20%);
+  background: -moz-linear-gradient(90deg,rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 20%);
+  background: linear-gradient(90deg,rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 20%);
+  filter: progid:DXImageTransform.Microsoft.gradient(
+    startColorstr="#FFFFFF",
+    endColorstr="#FFFFFF",
+    GradientType=1
+  );
+  border: none;
+  width: 110px;
+  text-align: right;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 0;
+  height: 1.4em;
+}
+
+.synopsis-container{
+  position: relative;
+}
+
+.movie-synopsis{
+  color: #6B7280;
+}
+
+.movie-synopsis-short{
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0; 
+}
+
