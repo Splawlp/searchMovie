@@ -3,6 +3,7 @@ const runSearchBtn = document.getElementById('go-search-btn');
 const moviesContainer = document.getElementById('movies-container')
 const exploringContainer = document.getElementById('exploring-container');
 const main = document.getElementById('main');
+const watchlistIDsArr = [];
 let searchingOptions = 'spider man';
 let movieArr = [];
 
@@ -14,43 +15,63 @@ searchInput.addEventListener('blur', () => {
   setTimeout(()=>{runSearchBtn.style.display = 'none'}, 200)
 });
 
-async function getMoviesHTML() {
+function getEachMovieHTML(arrByMovieImdbID){
+  return `
+    <li class="movie" data-movieid="${arrByMovieImdbID.imdbID}">
+      <img class="movie-poster" src="${arrByMovieImdbID.Poster}" alt="" loading="lazy">
+      <div class="movie-desc">
+        <h3 class="movie-title">${arrByMovieImdbID.Title}<span class="stars">${arrByMovieImdbID.imdbRating}<img class="star-img" src="./imgs/star_icon.svg" alt="stars film rating"></span></h3>
+        <div class="movie-option-container">
+          <p class="movie-runtime">${arrByMovieImdbID.Runtime}</p>
+          <p class="movie-genre">${arrByMovieImdbID.Genre}</p>
+          <button class="add-watchlist-btn"><span class="add-watchlist-plus"><img class="plus-icon" src="./imgs/plus_icon.png" alt="add to watchlist button"></span>WatchList</button>
+        </div>
+        <p class="movie-synopsis">${arrByMovieImdbID.Plot}</p>
+        <button class="read-more">Read More</button>
+      </div>
+    </li>
+    <div class="horizontal-line"></div>
+  `;
+}
+
+async function getAllMoviesHTML() {
   searchingOptions = searchInput.value.split(' ');
   const response = await fetch(`http://www.omdbapi.com/?i=tt3896198&apikey=e05d7e9c&s=${searchingOptions}`);
   const data = await response.json();
-  movieArr = data.Search
-  let movieArrHTML = await Promise.all(movieArr.map(async (movie) => {
-    let movieDetail = await getMovieDetail(movie.imdbID);
-    return `
-      <li class="movie" data-movieid="${movie.imdbID}">
-        <img class="movie-poster" src="${movie.Poster}" alt="" loading="lazy">
-        <div class="movie-desc">
-          <h3 class="movie-title">${movie.Title}<span class="stars">${movieDetail.imdbRating}<img src="./imgs/star_icon.svg" alt="stars film rating"></span></h3>
-          <div class="movie-option-container">
-            <p class="movie-runtime">${movieDetail.Runtime}</p>
-            <p class="movie-genre">${movieDetail.Genre}</p>
-            <button class="add-watchlist-btn"><span class="add-watchlist-plus"> + WatchList</span></button>
-          </div>
-          <p class="movie-synopsis">${movieDetail.Plot}<button class="read-more">Read More</button></p>
-        </div>
-      </li>
-      <div class="horizontal-line"></div>
-      `;
-  }))
-  return movieArrHTML.join();
-};
+  movieArr = data.Search;
 
-async function getMovieDetail(movieImdbID) {
-  const response = await fetch(`http://www.omdbapi.com/?apikey=e05d7e9c&s&i=${movieImdbID}`);
-  const data = await response.json();
-  return data;
-}
+  if (data.Response === 'False') {
+    return '<p>Нічого не знайдено</p>';
+  }
+
+  let movieArrHTML = await Promise.all(movieArr.map(async (movie) => {
+    const response = await fetch(`http://www.omdbapi.com/?apikey=e05d7e9c&s&i=${movie.imdbID}`);
+    const data = await response.json();
+    console.log(data);
+    return getEachMovieHTML(data);
+  }))
+  return movieArrHTML.join('');
+};
 
 async function renderMovies() {
   exploringContainer.style.display = 'none';
   main.style.gap = '0';
-  moviesContainer.innerHTML = await getMoviesHTML();
+  moviesContainer.innerHTML = await getAllMoviesHTML();
 }
+
+moviesContainer.addEventListener('click', (e) => {
+  const button = e.target.closest('.add-watchlist-btn');
+
+  if (!button){
+    return
+  }
+
+  const movieID = button.closest('.movie').dataset.movieid;
+  if (!watchlistIDsArr.includes(movieID)) {
+    watchlistIDsArr.push(movieID);
+  }
+})
+
 
 runSearchBtn.addEventListener('click', renderMovies);
 
