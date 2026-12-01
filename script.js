@@ -3,8 +3,15 @@ const runSearchBtn = document.getElementById('go-search-btn');
 const moviesContainer = document.getElementById('movies-container')
 const exploringContainer = document.getElementById('exploring-container');
 const main = document.getElementById('main');
-const watchlistIDsArr = [];
-let searchingOptions = 'spider man';
+
+const inWatchlistBtnText = '<button class="in-watchlist-btn">In Watchlist!</button>';
+const addToWatchlistBtnText = '<button class="add-watchlist-btn"><span class="add-watchlist-plus"><img class="plus-icon" src="./imgs/plus_icon.png" alt="add to watchlist button"></span>WatchList</button>';
+
+const localStorageVariableNameWatchlist = 'watchlist';
+
+let watchlistIDsArr = JSON.parse(localStorage.getItem(localStorageVariableNameWatchlist)) || [];
+
+let searchingOptions = '';
 let movieArr = [];
 
 searchInput.addEventListener('focus', () => {
@@ -16,6 +23,10 @@ searchInput.addEventListener('blur', () => {
 });
 
 function getEachMovieHTML(arrByMovieImdbID){
+  let watchlistBtnInnerHTML = addToWatchlistBtnText;
+  if(watchlistIDsArr.includes(arrByMovieImdbID.imdbID)){
+    watchlistBtnInnerHTML = inWatchlistBtnText;
+  }  
   return `
     <li class="movie" data-movieid="${arrByMovieImdbID.imdbID}">
       <img class="movie-poster" src="${arrByMovieImdbID.Poster}" alt="" loading="lazy">
@@ -24,7 +35,7 @@ function getEachMovieHTML(arrByMovieImdbID){
         <div class="movie-option-container">
           <p class="movie-runtime">${arrByMovieImdbID.Runtime}</p>
           <p class="movie-genre">${arrByMovieImdbID.Genre}</p>
-          <button class="add-watchlist-btn"><span class="add-watchlist-plus"><img class="plus-icon" src="./imgs/plus_icon.png" alt="add to watchlist button"></span>WatchList</button>
+          ${watchlistBtnInnerHTML}
         </div>
         <div class="synopsis-container">
           <p class="movie-synopsis movie-synopsis-short">${arrByMovieImdbID.Plot}</p>
@@ -43,7 +54,7 @@ async function getAllMoviesHTML() {
   movieArr = data.Search;
 
   if (data.Response === 'False') {
-    return '<p>Нічого не знайдено</p>';
+    return '<p>Nothing there :(</p>';
   }
 
   let movieArrHTML = await Promise.all(movieArr.map(async (movie) => {
@@ -54,6 +65,7 @@ async function getAllMoviesHTML() {
   }))
   return movieArrHTML.join('');
 };
+
 
 function updateReadMore(text) {
   const btn = text.parentElement.querySelector('.read-more-btn');
@@ -87,28 +99,50 @@ async function renderMovies() {
   moviesContainer.querySelectorAll('.movie-synopsis').forEach(el => synopsisObserver.observe(el));
 }
 
-moviesContainer.addEventListener('click', (e) => {
-  const watvhlistButton = e.target.closest('.add-watchlist-btn');
-  const readMoreBtn = e.target.closest('.read-more-btn');
-
-  if (watvhlistButton){
-    const movieID = watvhlistButton.closest('.movie').dataset.movieid;
+function watvhlistButtonClicked(btn){
+  const movieID = btn.closest('.movie').dataset.movieid;
+  const targetBtn = btn.closest('.add-watchlist-btn');
     if (!watchlistIDsArr.includes(movieID)) {
       watchlistIDsArr.push(movieID);
     }
-  return
+  targetBtn.outerHTML = inWatchlistBtnText;
+
+  localStorage.setItem(localStorageVariableNameWatchlist ,JSON.stringify(watchlistIDsArr));
+}
+
+function readMoreBtnClicked(btn){
+  const container = btn.closest('.synopsis-container');
+  const movieSynops = container.querySelector('.movie-synopsis');
+  movieSynops.classList.remove('movie-synopsis-short');
+}
+
+function removeFromWatchlist(btn){
+  const movieID = btn.closest('.movie').dataset.movieid;
+  if (watchlistIDsArr.includes(movieID)) {
+      watchlistIDsArr = watchlistIDsArr.filter(id => id !== movieID);
+      localStorage.setItem(localStorageVariableNameWatchlist, JSON.stringify(watchlistIDsArr));
+      btn.outerHTML = addToWatchlistBtnText;
+    }
+}
+
+moviesContainer.addEventListener('click', (e) => {
+  const watvhlistButton = e.target.closest('.add-watchlist-btn');
+  const readMoreBtn = e.target.closest('.read-more-btn');
+  const inWatclistBtn = e.target.closest('.in-watchlist-btn');
+
+  if (watvhlistButton){
+    watvhlistButtonClicked(watvhlistButton);
   }
 
   if(readMoreBtn){
-    if (readMoreBtn) {
-      const container = readMoreBtn.closest('.synopsis-container');
-      const movieSynops = container.querySelector('.movie-synopsis');
-      movieSynops.classList.remove('movie-synopsis-short');
-    }
+    readMoreBtnClicked(readMoreBtn);
+  }
+
+  if(inWatclistBtn){
+    removeFromWatchlist(inWatclistBtn);
   }
 
 })
-
 
 runSearchBtn.addEventListener('click', renderMovies);
 
@@ -118,6 +152,4 @@ searchInput.addEventListener('keydown', (e) => {
     searchInput.blur();
   }
 });
-
-window.addEventListener('resize', updateReadMore);
 

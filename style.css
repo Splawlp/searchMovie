@@ -183,7 +183,8 @@ main{
   gap: 5px;
 }
 
-.add-watchlist-btn{
+.add-watchlist-btn,
+.in-watchlist-btn{
   display: flex;
   align-items: center;
   gap: 5px;
