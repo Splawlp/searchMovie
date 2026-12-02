@@ -1,22 +1,30 @@
 export const localStorageVariableNameWatchlist = 'watchlist';
 
 const inWatchlistBtnText = '<button class="in-watchlist-btn">In Watchlist!</button>';
-const addToWatchlistBtnText = '<button class="add-watchlist-btn"><span class="add-watchlist-plus"><img class="plus-icon" src="./imgs/plus_icon.png" alt="add to watchlist button"></span>WatchList</button>';
+const removeBtnText = '<button class="remove-watchlist-btn"><span class="watchlist-btn-icon"><img class="plus-icon" src="./imgs/remove_icon.png" alt="add to watchlist button"></span>Remove</button>';
+const addToWatchlistBtnText = '<button class="add-watchlist-btn"><span class="watchlist-btn-icon"><img class="remove-icon" src="./imgs/plus_icon.png" alt="add to watchlist button"></span>WatchList</button>';
 
-let watchlistIDsArr = JSON.parse(localStorage.getItem(localStorageVariableNameWatchlist)) || [];
+export let watchlistIDsArr = JSON.parse(localStorage.getItem(localStorageVariableNameWatchlist)) || [];
 
 function saveWatchlist() {
   localStorage.setItem(localStorageVariableNameWatchlist, JSON.stringify(watchlistIDsArr));
 }
 
-export function getEachMovieHTML(movie) {
-  const watchlistBtnHTML = watchlistIDsArr.includes(movie.imdbID)
-    ? inWatchlistBtnText
-    : addToWatchlistBtnText;
+export function getEachMovieHTML(movie, isWatchlistPAge = false) {
+  let watchlistBtnHTML = addToWatchlistBtnText;
+  if(isWatchlistPAge){
+    watchlistBtnHTML = removeBtnText;
+  } else if(watchlistIDsArr.includes(movie.imdbID)){
+    watchlistBtnHTML = inWatchlistBtnText;
+  }
+
+  const posterURL = (movie.Poster && movie.Poster !== 'N/A')
+  ? movie.Poster
+  :'./imgs/default-movie-icon.png';
 
   return `
     <li class="movie" data-movieid="${movie.imdbID}">
-      <img class="movie-poster" src="${movie.Poster}" alt="" loading="lazy">
+      <img class="movie-poster" src="${posterURL}" alt="" loading="lazy" onerror="this.onerror=null; this.src='./imgs/default-movie-icon.png'">
       <div class="movie-desc">
         <h3 class="movie-title">${movie.Title}<span class="stars">${movie.imdbRating}<img class="star-img" src="./imgs/star_icon.svg" alt="stars film rating"></span></h3>
         <div class="movie-option-container">
@@ -30,7 +38,6 @@ export function getEachMovieHTML(movie) {
         </div>
       </div>
     </li>
-    <div class="horizontal-line"></div>
   `;
 }
 
@@ -93,9 +100,10 @@ function removeFromWatchlist(btn) {
 export function handleCardClick(e) {
   const addBtn = e.target.closest('.add-watchlist-btn');
   const inBtn = e.target.closest('.in-watchlist-btn');
+  const removeBtn = e.target.closest('.remove-watchlist-btn');
   const readMoreBtn = e.target.closest('.read-more-btn');
 
   if (addBtn) addToWatchlist(addBtn);
-  else if (inBtn) removeFromWatchlist(inBtn);
+  else if (inBtn || removeBtn) removeFromWatchlist(inBtn || removeBtn);
   else if (readMoreBtn) readMoreBtnClicked(readMoreBtn);
 }

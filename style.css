@@ -137,6 +137,19 @@ main{
   padding: 0.5em;
   color: black;
   max-width: 710px;
+  position: relative;
+}
+
+.movie::after{
+  content: " ";
+  height: 1px;
+  width: 90%;
+  background-color: black;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  margin: 0 auto;
 }
 
 .movie-poster{
@@ -152,14 +165,6 @@ main{
   max-width: 95%;
   margin-bottom: 10px;
 
-}
-
-.horizontal-line{
-  content: " ";
-  height: 1px;
-  width: 90%;
-  background-color: black;
-  margin: 5px auto;
 }
 
 .stars{
@@ -183,8 +188,9 @@ main{
   gap: 5px;
 }
 
+.in-watchlist-btn,
 .add-watchlist-btn,
-.in-watchlist-btn{
+.remove-watchlist-btn{
   display: flex;
   align-items: center;
   gap: 5px;
@@ -195,7 +201,7 @@ main{
   margin: auto;
 }
 
-.add-watchlist-plus{
+.watchlist-btn-icon{
   height: 1.25em;
   width: 1.25em;
 }
@@ -237,3 +243,11 @@ main{
   margin: 0; 
 }
 
+
+@media (min-width:1010px) {
+  #movies-container{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
